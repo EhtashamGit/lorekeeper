@@ -18,7 +18,7 @@
 
 | | |
 | --- | --- |
-| Video (3 minutes) | PASTE-VIDEO-LINK-HERE |
+| Video (3 minutes) |(https://youtu.be/2Ve_pLBsvEE) |
 | Live app | Runs locally on Windows (needs an Xbox-style controller and the games installed). See [Run it locally](#run-it-locally). |
 | Problem statement | PS-06 · Open Innovation ([all statements](https://www.buildathon.studio1hq.com/problem-statements)) |
 
