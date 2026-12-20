@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Game Overlay</title><style>
+body{margin:0;background:#0e1116;color:#e8eaee;font:16px/1.45 "Segoe UI",system-ui,sans-serif;padding:16px}
+h2{margin:0 0 2px;font-size:24px}.s{color:#8b93a1;font-size:13px;margin-bottom:12px}
+.p{background:#171c24;border-radius:10px;padding:12px 14px;margin-bottom:10px;white-space:pre-wrap;font-size:15px}
+button{display:block;width:100%;text-align:left;margin-bottom:8px;font:inherit;color:inherit;background:#171c24;border:2px solid #2a313d;border-radius:10px;padding:10px 14px}
+button.on{border-color:#f2c14e;box-shadow:0 0 0 3px #f2c14e44}
+</style></head><body>
+<h2 id="g">Game Overlay</h2><div class="s" id="s">Back + Start opens this</div>
+<div class="p" id="sum">Waiting…</div>
+<button data-k="match" data-t="Died here, need a different approach">Log: died here, need a new approach</button>
+<button data-k="note" data-t="Found something useful here">Log: found something useful</button>
+<button data-k="note" data-t="Good checkpoint or base here">Log: checkpoint or base here</button>
+<button id="coach">Coach me</button>
+<div class="p" id="out"></div>
+<script>
+let st={},i=0;const $=id=>document.getElementById(id),bs=[...document.querySelectorAll("button")];
+const mark=()=>bs.forEach((b,n)=>b.classList.toggle("on",n==i));
+async function post(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({profile:st.profile,game:st.game,...body})});const j=await r.json();if(!r.ok)throw new Error(j.error);return j;}
+async function refresh(){$("g").textContent=st.game;$("s").textContent=(st.detected?"Game detected":"No game detected, showing last game")+" · D-pad + A · B closes";$("sum").textContent="Loading…";$("out").textContent="";
+  try{$("sum").textContent=(await post("/api/ask",{mode:"summary"})).answer;}catch(e){$("sum").textContent=e.message;}}
+bs.forEach(b=>b.onclick=async()=>{try{if(b.id=="coach"){$("out").textContent="Thinking…";$("out").textContent=(await post("/api/ask",{mode:"coach"})).answer;}
+  else{await post("/api/save",{kind:b.dataset.k,text:b.dataset.t});$("out").textContent="Saved.";}}catch(e){$("out").textContent=e.message;}});
+async function tick(){try{const s=await (await fetch("/api/overlay/poll")).json(),was=st.visible,g=st.game;st=s;
+  if(s.visible&&(!was||g!==s.game))refresh();
+  s.events.forEach(e=>{if(e=="down"||e=="right")i=(i+1)%bs.length;if(e=="up"||e=="left")i=(i+bs.length-1)%bs.length;if(e=="A")bs[i].click();});mark();}catch(e){}
+  setTimeout(tick,120);}tick();
+</script></body></html>
